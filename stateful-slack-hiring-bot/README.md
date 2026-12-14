@@ -8,6 +8,24 @@ A chatbot that collects structured data from people over several sessions has tw
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    subgraph S1["Interview"]
+        direction LR
+        A(["Manager messages<br>bot in Slack"]) --> B["n8n validates<br>answers"]
+        B --> C[("Supabase<br>saves state")]
+        C --> D{"All phases<br>done?"}
+        D -- "No: Claude asks<br>for the gaps" --> A
+    end
+    subgraph S2["Documents and approval"]
+        direction LR
+        F["Generate<br>documents"] --> G["Manager<br>sends"]
+        G --> H["Finance notified,<br>reminders at<br>24h and 3 days"]
+        H --> I(["Approve, deny,<br>or ask for more"])
+    end
+    S1 -- "Yes" --> S2
+```
+
 1. **Trigger and ingestion.** A hiring manager messages the bot in Slack. Each conversation thread is siloed to a single position, so a manager can open a new thread for a different role and each thread keeps its own context until that position is fully routed.
 2. **Processing and logic.** After every turn, n8n extracts the answers and validates them deterministically against the database's column types and allowed values. Claude is kept out of the data path, so stored fields stay consistent and trustworthy. Claude sees which fields are complete and which are missing, then asks only for the gaps.
 3. **State and storage.** Supabase stores validated answers after every turn. Because state lives outside the model, managers can pause mid-interview and resume later without losing progress, and several requisitions can run in parallel.
