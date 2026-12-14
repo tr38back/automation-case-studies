@@ -18,19 +18,6 @@ Customer success managers received support requests mixed in with vendor mail, n
 
 ## Feedback Loop
 
-```mermaid
-flowchart TD
-    A["Manager messages the bot in a Slack thread"] --> B["n8n extracts and validates answers"]
-    B --> C[("Supabase saves state")]
-    C --> D{"All three phases complete?"}
-    D -- No --> E["Claude asks for what's missing<br>in the current phase"]
-    E --> A
-    D -- Yes --> F["Generate documents"]
-    F --> G["Manager reviews and<br>sends for approval"]
-    G --> H["Finance is notified<br>Reminders at 24 hours and 3 days"]
-    H --> I["Approve, deny with a reason,<br>or request more information"]
-```
-
 Every decision was logged to a private database and to a shared sheet that customer success could see, with the decision, justification, and confidence score. Managers monitored the sheet for successes and misroutes. If a routing looked wrong, they flagged the log line in a Slack channel, and a new edge-case catch or routing rule followed. That is how VIP and high-touch clients, who were not in the original scope, came to be excluded from handoff entirely and stayed with their dedicated manager.
 
 ## Key Design Decisions
